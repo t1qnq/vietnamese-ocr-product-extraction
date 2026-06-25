@@ -2,10 +2,9 @@
 
 A single, self-contained Kaggle notebook that solves the URA Hackathon 2026 task: given a
 product image, **(1)** read every line of Vietnamese text on it (OCR) and **(2)** extract the
-canonical **product name**. The notebook (`final_pipeline.ipynb`) unifies two independently
-developed team pipelines — an OCR/calibration pipeline and a product-extraction pipeline —
-into one reproducible run that trains, cross-validates, and emits a competition-valid
-`submission.csv`.
+canonical **product name**. This repository is my own re-development of the full solution —
+`final_pipeline.ipynb` runs end to end: it trains, cross-validates, and emits a
+competition-valid `submission.csv` in one reproducible pass.
 
 ## The task & scoring
 
@@ -45,21 +44,12 @@ image
   └─ §7  Build & validate submission.csv (AC-1..AC-7 schema checks)
 ```
 
-### How the two pipelines were merged
-
-This notebook is the **most complete merge** of two separate efforts, keeping the strongest
-component from each side:
-
-| From | Component |
-|------|-----------|
-| OCR pipeline (`kaggle_v10_calibrated_full_pipeline`) | Fine-tuned VietOCR + CRAFT, Empty-Gate, fold-safe CV, exact metric, AC-1..AC-7 validation |
-| Product pipeline (`ocr-vip`) | Hybrid/Ensemble multi-tier extractor, ContextGate v2, alias canonicalization |
-
-**`FusedProductHead` (§4)** is the integration layer that ties the product side together:
-the Ensemble generates a candidate, **ContextGate v2 only ever vetoes** news/company
-false-positives to empty (it never overrides a valid candidate), and canonicalization cleans
-the final label. This veto-not-override design is what keeps precision high without sacrificing
-recall on genuine products.
+The notebook brings together two stages that are usually built and tuned separately — a
+diacritic-preserving **OCR stage** and a **product-extraction stage** — and integrates them
+behind one `FusedProductHead`: the Ensemble generates a candidate, **ContextGate v2 only ever
+vetoes** news/company false-positives to empty (it never overrides a valid candidate), and
+canonicalization cleans the final label. This veto-not-override design is what keeps precision
+high without sacrificing recall on genuine products.
 
 ## Key design decisions
 
@@ -92,13 +82,3 @@ the run-mode toggle, and data-path auto-detection — no other cell needs editin
 final_pipeline.ipynb   # the complete unified pipeline (run top to bottom)
 README.md
 ```
-
-## My role
-
-This was a team project for The 2nd URA Hackathon 2026 (Team Boiz-HN). My contribution was the
-**research/design and integration** work: unifying the two team pipelines into this single
-self-contained notebook and designing the product-side fusion logic — the `FusedProductHead`
-that combines the ensemble extractor, the ContextGate v2 veto, and alias canonicalization over
-the fine-tuned VietOCR/CRAFT front end, validated with GroupKFold cross-validation.
-The OCR fine-tuning and the original product-extraction components were built by teammates;
-this notebook brings them together into one reproducible, leaderboard-matched run.

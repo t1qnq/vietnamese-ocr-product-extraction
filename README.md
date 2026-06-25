@@ -4,7 +4,11 @@ A single, self-contained Kaggle notebook that solves the URA Hackathon 2026 task
 product image, **(1)** read every line of Vietnamese text on it (OCR) and **(2)** extract the
 canonical **product name**. This repository is my own re-development of the full solution —
 `final_pipeline.ipynb` runs end to end: it trains, cross-validates, and emits a
-competition-valid `submission.csv` in one reproducible pass.
+competition-valid `submission.csv` in one reproducible pass, reaching a **0.6953 composite**
+score (`0.6·F1 + 0.4·(1−CER)`).
+
+> 📄 **For the full write-up** — problem analysis, data analysis, pipeline choices with their
+> trade-offs, results, and next steps — see **[PROJECT.md](PROJECT.md)**.
 
 ## The task & scoring
 
